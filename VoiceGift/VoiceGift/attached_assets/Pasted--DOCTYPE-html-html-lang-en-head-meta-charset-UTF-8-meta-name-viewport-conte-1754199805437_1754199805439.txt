@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Pack</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Lato', sans-serif;
+    }
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('your-image.jpg') center/cover no-repeat;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+    .carousel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .carousel-inner img {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      filter: brightness(0.5);
+    }
+    .content.container {
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      padding-top: 300px;
+      text-align: left;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 2rem;
+      font-weight: 500;
+    }
+    .countdown div {
+      text-align: center;
+    }
+    .countdown span {
+      font-size: 3rem;
+      display: block;
+    }
+    .record-btn {
+      background-color: #00b894;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 2rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      transition: background-color 0.3s;
+    }
+    .record-btn:hover {
+      background-color: #019875;
+    }
+    .recording-indicator {
+      color: #ff6b6b;
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+    .popup, .success-modal {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease-in-out;
+      position: fixed;
+      z-index: 1050;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup.show, .success-modal.show {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      background: linear-gradient(to bottom right, #ffffff, #f7f7f7);
+      padding: 2rem 3rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      max-width: 400px;
+      width: 90%;
+      backdrop-filter: blur(10px);
+    }
+    .modal-box audio {
+      width: 100%;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div id="weddingCarousel" class="carousel slide" data-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="IMG_9487.PNG" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG_9488.PNG" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG1.jpg" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG2.jpg" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG3.jpg" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG4.jpg" class="d-block w-100" alt="...">
+        </div>
+        <div class="carousel-item">
+          <img src="IMG_9489.PNG" class="d-block w-100" alt="...">
+        </div>
+      </div>
+    </div>
+    <div class="content container">
+        <p>Send a voice message to...</p>
+      <h1>Oluwatobiloba <br> <span>&</span> <br> Innocent</h1>
+       <!--<div class="countdown">
+        <div><span id="hours">10</span>Hours</div>
+        <div><span id="minutes">43</span>Minutes</div>
+        <div><span id="seconds">11</span>Seconds</div>
+      </div>-->
+      <button class="record-btn" id="recordBtn">🎙️ Record Message</button>
+      <div class="recording-indicator" id="recordingIndicator" style="display: none;">🔴 Recording... <span id="timer">0:00</span></div>
+    </div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="modal-box">
+      <h5>🎤 Recording Complete</h5>
+      <p>Listen to your voice message:</p>
+      <audio id="audioPlayback" controls></audio>
+      <div class="d-flex justify-content-center gap-2">
+        <button class="btn btn-success mr-2" id="sendBtn">✅ Send</button>
+        <button class="btn btn-outline-danger" id="resetBtn">🔄 Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-modal" id="successModal">
+    <div class="modal-box">
+      <h4>✅ Sent Successfully!</h4>
+      <p>Your voice message was sent.</p>
+    </div>
+  </div>
+
+  <script>
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const recordBtn = document.getElementById('recordBtn');
+    const indicator = document.getElementById('recordingIndicator');
+    const timerEl = document.getElementById('timer');
+    const audioPlayback = document.getElementById('audioPlayback');
+
+    function startCountdown() {
+      let totalSeconds = 10 * 3600 + 43 * 60 + 11;
+      setInterval(() => {
+        totalSeconds--;
+        let h = Math.floor(totalSeconds / 3600);
+        let m = Math.floor((totalSeconds % 3600) / 60);
+        let s = totalSeconds % 60;
+
+        hoursEl.textContent = h < 10 ? '0' + h : h;
+        minutesEl.textContent = m < 10 ? '0' + m : m;
+        secondsEl.textContent = s < 10 ? '0' + s : s;
+      }, 1000);
+    }
+
+    let mediaRecorder;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordTimer;
+    let seconds = 0;
+
+    function updateTimer() {
+      seconds++;
+      let min = Math.floor(seconds / 60);
+      let sec = seconds % 60;
+      timerEl.textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    recordBtn.addEventListener('click', async () => {
+      if (!isRecording) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        recordedChunks = [];
+        seconds = 0;
+        timerEl.textContent = '0:00';
+        recordTimer = setInterval(updateTimer, 1000);
+
+        mediaRecorder.ondataavailable = e => recordedChunks.push(e.data);
+
+        mediaRecorder.onstop = () => {
+          clearInterval(recordTimer);
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          audioPlayback.src = URL.createObjectURL(blob);
+          document.getElementById('popup').classList.add('show');
+          recordBtn.textContent = '🎙️ Record Message';
+          indicator.style.display = 'none';
+          isRecording = false;
+        };
+
+        mediaRecorder.start();
+        recordBtn.textContent = '⏹️ Stop Recording';
+        indicator.style.display = 'block';
+        isRecording = true;
+      } else {
+        mediaRecorder.stop();
+      }
+    });
+
+    document.getElementById('resetBtn').onclick = () => {
+      recordedChunks = [];
+      audioPlayback.src = '';
+      document.getElementById('popup').classList.remove('show');
+    };
+
+    document.getElementById('sendBtn').onclick = async () => {
+  const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+  document.getElementById('popup').classList.remove('show');
+
+  try {
+    await authenticate();
+    await loadClient();
+    uploadToDrive(blob);
+  } catch (err) {
+    console.error("Auth or Upload failed", err);
+    alert("Could not send to Drive: " + err.message);
+  }
+
+  confetti({ particleCount: 150, spread: 60, origin: { y: 0.6 } });
+
+  const modal = document.getElementById('successModal');
+  modal.classList.add('show');
+  setTimeout(() => {
+    modal.classList.remove('show');
+  }, 3000);
+};
+
+
+    startCountdown();
+  </script>
+
+<script>
+  // ...inside your <script> tag
+
+document.getElementById('sendBtn').onclick = async () => {
+    // Get the audio blob from the recorded chunks
+    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+
+    // Hide the recording popup
+    document.getElementById('popup').classList.remove('show');
+
+    // Create a FormData object to send the file to the server
+    const formData = new FormData();
+    formData.append('voiceNote', blob, 'voice_message.webm');
+
+    try {
+        // Send the file to your backend server
+        const response = await fetch('/upload-voice-note', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            // Show the success message and confetti
+            confetti({ particleCount: 150, spread: 60, origin: { y: 0.6 } });
+            const modal = document.getElementById('successModal');
+            modal.classList.add('show');
+            setTimeout(() => {
+                modal.classList.remove('show');
+            }, 3000);
+        } else {
+            const errorText = await response.text();
+            alert(`Upload failed: ${errorText}`);
+        }
+    } catch (err) {
+        console.error("Upload failed", err);
+        alert("Could not send to Drive: " + err.message);
+    }
+};
+</script>
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+</html>
